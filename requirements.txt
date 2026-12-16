@@ -1,2 +1,4 @@
 presidio_analyzer
 presidio_anonymizer
+Faker==40.69.0
+tldextract
