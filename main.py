@@ -1,25 +1,11 @@
+import argparse
+import json
 import re
 
 from faker import Faker
-from presidio_analyzer import AnalyzerEngine
-from presidio_analyzer.predefined_recognizers import EmailRecognizer
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
-from tldextract import TLDExtract
-
-
-class LocalEmailRecognizer(EmailRecognizer):
-    extractor = TLDExtract(suffix_list_urls=(), cache_dir=None)
-
-    def validate_result(self, pattern_text):
-        return bool(self.extractor(pattern_text).fqdn)
-
-
-def create_analyzer():
-    analyzer = AnalyzerEngine()
-    analyzer.registry.remove_recognizer("EmailRecognizer")
-    analyzer.registry.add_recognizer(LocalEmailRecognizer())
-    return analyzer
+from protection import create_analyzer, prepare_review as transform
 
 
 class Substitutions:
@@ -102,7 +88,7 @@ class Substitutions:
         return replacement.capitalize()
 
 
-def transform(text, analyzer=None):
+def synthetic_preview(text, analyzer=None):
     analyzer = analyzer if analyzer is not None else create_analyzer()
     results = analyzer.analyze(text=text, language="en")
     substitutions = Substitutions()
@@ -124,7 +110,14 @@ def main():
         "Mr. Jones can also be reached at (212) 555-5555. "
         "His email is jones@example.com; write to jones@example.com."
     )
-    print("Transformed text:", transform(text))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--synthetic-demo", action="store_true")
+    args = parser.parse_args()
+    if args.synthetic_demo:
+        print("Synthetic demonstration:", synthetic_preview(text))
+    else:
+        result = transform(text)
+        print(json.dumps(result.summary(), indent=2))
 
 
 if __name__ == "__main__":

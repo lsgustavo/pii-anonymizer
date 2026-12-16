@@ -19,3 +19,10 @@ htmlcov/
 .agents/
 .aws/
 .codex/
+/private/
+/data/
+/input/
+/output/
+*.log
+core
+core.*

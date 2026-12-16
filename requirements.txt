@@ -1,4 +1,5 @@
-presidio_analyzer
-presidio_anonymizer
+presidio_analyzer==2.2.366
+presidio_anonymizer==2.2.366
 Faker==40.69.0
-tldextract
+tldextract==5.4.0
+spacy==3.8.21

@@ -4,7 +4,7 @@ import unittest
 from presidio_analyzer import RecognizerResult
 from unittest.mock import patch
 
-from main import Substitutions, transform
+from main import Substitutions, synthetic_preview
 
 
 class SubstitutionTests(unittest.TestCase):
@@ -76,7 +76,7 @@ class SubstitutionTests(unittest.TestCase):
             def analyze(self, **kwargs):
                 return [RecognizerResult("US_SSN", 5, 16, 1.0)]
 
-        self.assertEqual(transform("SSN: 000-00-0000", Analyzer()), "SSN: <REDACTED>")
+        self.assertEqual(synthetic_preview("SSN: 000-00-0000", Analyzer()), "SSN: <REDACTED>")
 
 
 class IntegrationTests(unittest.TestCase):
@@ -87,7 +87,7 @@ class IntegrationTests(unittest.TestCase):
             "His email is jones@example.com; write to jones@example.com."
         )
         with patch("socket.getaddrinfo") as lookup:
-            result = transform(text)
+            result = synthetic_preview(text)
         lookup.assert_not_called()
         self.assertNotIn("Jones", result)
         self.assertNotIn("212-555-5555", result)
