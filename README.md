@@ -7,3 +7,7 @@ The default pipeline now removes detected identifiers and returns a review candi
 Use Python 3.12 and the local `.venv`. Dependencies are declared in `requirements.txt`; the English `en_core_web_lg` model must be installed separately. The current validated model version is 3.8.0. The default analyzer requires a locally installed model and never downloads it during processing.
 
 `python main.py` demonstrates review metadata with fictional text. `python main.py --synthetic-demo` explicitly selects the Faker demonstration. Both commands, and tests, must be run through the configured `bin/run-sandbox` as required by the project instructions. Do not include real sensitive data or review evidence in Git.
+
+## Clinical regression fixtures
+
+See [CORPUS.md](CORPUS.md) for the 24 fully fictional annotated records, evaluation methodology, measured corrections, and sandbox commands. The evaluator reports detector misses separately from blocked/rejected records and checks preservation of marked clinical phrases. Passing this synthetic corpus does not establish real-world accuracy or legal compliance.

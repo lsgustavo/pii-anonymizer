@@ -71,3 +71,7 @@ Run target code only through the local audit toolkit's `bin/run-sandbox`, using 
 
 - [HHS: HIPAA de-identification guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)
 - [Presidio: supported entities](https://presidio.dataprivacystack.org/supported_entities/)
+
+## Synthetic corpus validation
+
+[CORPUS.md](CORPUS.md) describes 24 fictional clinical records, independent span annotations, development/reserved splits, measured escapes, false-positive controls, and remaining limits. Policy `us-text-review-v2` adds general clinical-label, role-name, obfuscated-email, post-office-box, written-age, employer, and narrow contextual-identifier heuristics. These rules extend partial coverage and do not resolve arbitrary contextual re-identification or authorize release.

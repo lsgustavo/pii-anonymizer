@@ -14,10 +14,12 @@ from presidio_analyzer import predefined_recognizers as predefined
 from presidio_analyzer.nlp_engine import NerModelConfiguration, SpacyNlpEngine
 from tldextract import TLDExtract
 
+from clinical_patterns import ADDITIONAL_PATTERNS, AGE_PATTERN
+
 
 MAX_TEXT_LENGTH = 100_000
 MODEL = "en_core_web_lg"
-POLICY_VERSION = "us-text-review-v1"
+POLICY_VERSION = "us-text-review-v2"
 PROCESSING_LOCK = RLock()
 BUILTIN_RECOGNIZERS = (
     "CreditCardRecognizer", "CryptoRecognizer", "DateRecognizer", "IbanRecognizer",
@@ -35,8 +37,9 @@ SUPPLEMENTS = (
     ("CALENDAR_YEAR", r"(?<!\d)(?:18|19|20)\d{2}(?!\d)"),
     ("STREET_ADDRESS", r"\b\d{1,6}\s+(?:[\p{L}\d.'-]+\s+){1,7}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|court|ct|way|place|pl)\b(?:\.?\s+(?:apt|unit|suite|#)\s*[\w-]+)?"),
     ("LABELED_IDENTIFIER", r"\b(?:mrn|medical\s+record(?:\s+(?:number|no\.?|id))?|patient\s+id|member\s+id|account\s+(?:number|no\.?|id)|device\s+(?:id|serial)|serial\s+(?:number|no\.?)|vin|license\s+plate|certificate\s+(?:number|id)|biometric\s+id)\s*[:#=]\s*[\w./-]{1,64}"),
-    ("AGE_OVER_89", r"\b(?:age[d]?\s*[:=]?\s*(?:9\d|1\d{2})\b|(?:9\d|1\d{2})\s*(?:-\s*)?(?:years?\s*(?:-\s*)?old|y/?o)\b|(?:ninety(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|one hundred(?:[ -]and)?(?:[ -][a-z]+){0,2})\s*(?:years?\s*old|year-old)\b)"),
-)
+    ("AGE_OVER_89", AGE_PATTERN),
+) + ADDITIONAL_PATTERNS
+
 REVIEW_REQUIREMENTS = (
     "Review all eighteen Safe Harbor categories, including relatives, employers, and household members.",
     "Inspect free text, rare events, indirect identifiers, attachments, and metadata.",
