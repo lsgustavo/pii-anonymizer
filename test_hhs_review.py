@@ -50,7 +50,7 @@ class HhsRegressionTests(unittest.TestCase):
         self.assertEqual(result["totals"]["annotations"], 17)
         self.assertEqual(result["totals"]["covered"], 17)
         self.assertEqual(result["totals"]["exposed_annotations"], 0)
-        self.assertEqual(result["totals"]["clinical_controls_preserved"], 8)
+        self.assertEqual(result["totals"]["content_controls_preserved"], 8)
         self.assertEqual(result["totals"]["rejected_inputs"], 0)
         self.assertEqual(result["misses"], [])
 

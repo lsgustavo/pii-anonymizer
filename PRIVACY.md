@@ -95,3 +95,7 @@ The category inventory is a technical assistance matrix for both routes, not an 
 Eight new, directed, fictional notes in `hhs_cases.py` contain 17 annotations and eight benign clinical controls. Baseline v2 fully covered 5/17 annotations, partially covered three, missed nine, and exposed 12 annotated fragments in review material. V3 covers 17/17 on this regression set and preserves all eight marked controls. This was a defect-driven set used to develop fixes, not a new independent holdout benchmark. The prior 24-note corpus remains a separate regression suite.
 
 Review by people still needs to establish applicability, understand local identifier formats, inspect unsupported media/metadata, evaluate unusual narratives and actual knowledge for Safe Harbor, or obtain the appropriate expert analysis for Expert Determination. Neither these tests nor the new metadata establish production readiness or authorize real disclosure.
+
+## Other personal-data domains
+
+`method="privacy_review"` selects generic review requirements without assuming Safe Harbor or Expert Determination applies. It retains conservative removal, incomplete-coverage metadata, and release blocking. Policy `us-text-review-v4` adds property-management label heuristics described in [CONDOMINIUM.md](CONDOMINIUM.md). The condominium fixtures are synthetic English text, not a validation for other languages, document formats, or jurisdictions.

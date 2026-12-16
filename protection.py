@@ -15,11 +15,12 @@ from presidio_analyzer.nlp_engine import NerModelConfiguration, SpacyNlpEngine
 from tldextract import TLDExtract
 
 from clinical_patterns import ADDITIONAL_PATTERNS, AGE_PATTERN, HHS_PATTERNS
+from property_patterns import PROPERTY_PATTERNS
 
 
 MAX_TEXT_LENGTH = 100_000
 MODEL = "en_core_web_lg"
-POLICY_VERSION = "us-text-review-v3"
+POLICY_VERSION = "us-text-review-v4"
 PROCESSING_LOCK = RLock()
 BUILTIN_RECOGNIZERS = (
     "CreditCardRecognizer", "CryptoRecognizer", "DateRecognizer", "IbanRecognizer",
@@ -38,7 +39,7 @@ SUPPLEMENTS = (
     ("STREET_ADDRESS", r"\b\d{1,6}\s+(?:[\p{L}\d.'-]+\s+){1,7}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|court|ct|way|place|pl)\b(?:\.?\s+(?:apt|unit|suite|#)\s*[\w-]+)?"),
     ("LABELED_IDENTIFIER", r"\b(?:mrn|medical\s+record(?:\s+(?:number|no\.?|id))?|patient\s+id|member\s+id|account\s+(?:number|no\.?|id)|device\s+(?:id|serial)|serial\s+(?:number|no\.?)|vin|license\s+plate|certificate\s+(?:number|id)|biometric\s+id)\s*[:#=]\s*[\w./-]{1,64}"),
     ("AGE_OVER_89", AGE_PATTERN),
-) + ADDITIONAL_PATTERNS + HHS_PATTERNS
+) + ADDITIONAL_PATTERNS + HHS_PATTERNS + PROPERTY_PATTERNS
 
 COMMON_REQUIREMENTS = (
     "Inspect free text, rare events, indirect identifiers, attachments, and metadata.",
@@ -168,9 +169,11 @@ class ReviewResult:
         raise ReviewRequired("Automatic release is disabled; qualified review is required")
 
     def summary(self):
-        method_requirements = (
-            SAFE_HARBOR_REQUIREMENTS if self.method == "safe_harbor" else EXPERT_REQUIREMENTS
-        )
+        method_requirements = {
+            "safe_harbor": SAFE_HARBOR_REQUIREMENTS,
+            "expert_determination": EXPERT_REQUIREMENTS,
+            "privacy_review": (),
+        }[self.method]
         requirements = COMMON_REQUIREMENTS + method_requirements
         return {
             "status": self.status,
@@ -247,7 +250,7 @@ def component_versions():
 
 
 def prepare_review(text, analyzer=None, *, method="safe_harbor"):
-    if method not in {"safe_harbor", "expert_determination"}:
+    if method not in {"safe_harbor", "expert_determination", "privacy_review"}:
         raise ProtectionError("Unsupported review method")
     text = normalize_text(text)
     failed = False

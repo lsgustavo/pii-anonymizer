@@ -13,11 +13,11 @@ def significant_positions(text, start, end):
     return {index for index in range(start, end) if text[index].isalnum()}
 
 
-def evaluate(cases, analyzer=None, *, corpus_name="handwritten-synthetic-clinical-v1"):
+def evaluate(cases, analyzer=None, *, corpus_name="handwritten-synthetic-clinical-v1", method="safe_harbor"):
     analyzer = analyzer if analyzer is not None else create_analyzer()
     totals = Counter({key: 0 for key in (
         "records", "evaluated_records", "annotations", "covered", "partial", "missed",
-        "exposed_annotations", "clinical_controls", "clinical_controls_preserved",
+        "exposed_annotations", "content_controls", "content_controls_preserved",
         "rejected_inputs", "excluded_annotations", "unexpected_rejections",
         "unexpected_acceptances",
     )})
@@ -40,7 +40,7 @@ def evaluate(cases, analyzer=None, *, corpus_name="handwritten-synthetic-clinica
         results = collect_results(text, analyzer)
         covered = {index for item in results for index in range(item.start, item.end)}
         try:
-            review = prepare_review(text, analyzer)
+            review = prepare_review(text, analyzer, method=method)
             status = review.status
         except ProtectionError:
             status = "blocked_processing_error"
@@ -64,21 +64,22 @@ def evaluate(cases, analyzer=None, *, corpus_name="handwritten-synthetic-clinica
                 })
         for control in case.controls:
             expected = significant_positions(text, control.start, control.end)
-            totals["clinical_controls"] += 1
-            totals["clinical_controls_preserved"] += int(not (expected & covered))
+            totals["content_controls"] += 1
+            totals["content_controls_preserved"] += int(not (expected & covered))
     count = totals["annotations"]
     return {
         "corpus": corpus_name,
         "policy_version": POLICY_VERSION,
+        "requested_method": method,
         "components": dict(component_versions()),
         "totals": dict(totals),
         "full_span_recall": round(totals["covered"] / count, 4) if count else None,
         "categories": {kind: dict(counts) for kind, counts in sorted(categories.items())},
         "statuses": dict(statuses), "misses": misses,
         "limitations": [
-            "Synthetic identifier-span recall is not clinical or regulatory validation.",
+            "Synthetic identifier-span recall is not real-world or regulatory validation.",
             "Rejected and withheld records do not count as detector successes.",
-            "Only annotated clinical controls measure over-redaction; this is not overall precision.",
+            "Only annotated content controls measure over-redaction; this is not overall precision.",
             "Unannotated sensitive concepts and real-world recall remain unmeasured.",
         ],
     }
@@ -86,19 +87,25 @@ def evaluate(cases, analyzer=None, *, corpus_name="handwritten-synthetic-clinica
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--corpus", choices=("clinical", "hhs"), default="clinical")
+    parser.add_argument("--corpus", choices=("clinical", "hhs", "condominium"), default="clinical")
     parser.add_argument("--split", choices=("development", "holdout", "all"), default="all")
     args = parser.parse_args()
     cases = CASES
     name = "handwritten-synthetic-clinical-v1"
+    method = "safe_harbor"
     if args.corpus == "hhs":
         from hhs_cases import CASES as hhs_cases
         cases = hhs_cases
         name = "hhs-guidance-regressions-v1"
         if args.split != "all":
             parser.error("The HHS regression corpus has no development/holdout split")
+    elif args.corpus == "condominium":
+        from condominium_corpus import CASES as condominium_cases
+        cases = condominium_cases
+        name = "handwritten-synthetic-condominium-v1"
+        method = "privacy_review"
     selected = [case for case in cases if args.split == "all" or case.split == args.split]
-    print(json.dumps(evaluate(selected, corpus_name=name), indent=2))
+    print(json.dumps(evaluate(selected, corpus_name=name, method=method), indent=2))
 
 
 if __name__ == "__main__":

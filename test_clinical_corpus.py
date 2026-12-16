@@ -81,7 +81,7 @@ class ClinicalDetectionTests(unittest.TestCase):
         self.assertEqual(result["totals"]["excluded_annotations"], 4)
         self.assertEqual(result["totals"]["unexpected_rejections"], 0)
         self.assertEqual(result["totals"]["unexpected_acceptances"], 0)
-        self.assertEqual(result["totals"]["clinical_controls_preserved"], 23)
+        self.assertEqual(result["totals"]["content_controls_preserved"], 23)
         self.assertEqual(result["misses"], [])
         output = json.dumps(result)
         self.assertNotIn("Elena Marlowe", output)
