@@ -11,3 +11,7 @@ Use Python 3.12 and the local `.venv`. Dependencies are declared in `requirement
 ## Clinical regression fixtures
 
 See [CORPUS.md](CORPUS.md) for the 24 fully fictional annotated records, evaluation methodology, measured corrections, and sandbox commands. The evaluator reports detector misses separately from blocked/rejected records and checks preservation of marked clinical phrases. Passing this synthetic corpus does not establish real-world accuracy or legal compliance.
+
+## HIPAA guidance skill
+
+[hipaa-deidentification](skills/hipaa-deidentification/SKILL.md) provides reusable agent guidance based on the official HHS document. It routes Safe Harbor rules, Expert Determination preparation, and project-specific validation through focused references. It does not perform an expert determination or authorize PHI disclosure. `AGENTS.md` points project work to this guidance when relevant.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "HIPAA De-identification"
+  short_description: "Apply HHS guidance to sensitive-text prototypes"
+  default_prompt: "Use $hipaa-deidentification to guide this project using HHS Safe Harbor and Expert Determination requirements."
