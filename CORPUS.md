@@ -62,3 +62,10 @@ AUDIT_SANDBOX_IMAGE=python:3.12-slim timeout 90s ./bin/run-sandbox \
 ```
 
 Use the same wrapper with `python -m unittest -v` for the full regression suite. Dependencies and the local English model must already be available; the processing test has no network access. Do not add real records or evaluation outputs to Git. A separate authorized representative-corpus validation and qualified review are still required before any real disclosure.
+
+
+## HHS-directed regressions
+
+`hhs_cases.py` adds eight separate fictional notes focused on initials and relatives, partial SSNs, short dates, older-age variants, and a potentially identifying role. It contains 17 identifier annotations and eight clinical controls. This defect-driven set was used to develop corrections; it is not a fresh independent holdout. V2 baseline coverage was 5/17, with three partial detections and nine complete misses; V3 covers 17/17 with all eight controls preserved. See `PRIVACY.md` for the corresponding gaps and human-review requirements.
+
+Use `python evaluate_corpus.py --corpus hhs` through the same sandbox wrapper to reproduce this measurement. The existing `--split` option applies only to the original clinical corpus. Corpus names and policy versions distinguish the two sets in output. A clean result in either set still cannot enable release.

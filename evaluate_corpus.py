@@ -13,7 +13,7 @@ def significant_positions(text, start, end):
     return {index for index in range(start, end) if text[index].isalnum()}
 
 
-def evaluate(cases, analyzer=None):
+def evaluate(cases, analyzer=None, *, corpus_name="handwritten-synthetic-clinical-v1"):
     analyzer = analyzer if analyzer is not None else create_analyzer()
     totals = Counter({key: 0 for key in (
         "records", "evaluated_records", "annotations", "covered", "partial", "missed",
@@ -68,7 +68,7 @@ def evaluate(cases, analyzer=None):
             totals["clinical_controls_preserved"] += int(not (expected & covered))
     count = totals["annotations"]
     return {
-        "corpus": "handwritten-synthetic-clinical-v1",
+        "corpus": corpus_name,
         "policy_version": POLICY_VERSION,
         "components": dict(component_versions()),
         "totals": dict(totals),
@@ -86,10 +86,19 @@ def evaluate(cases, analyzer=None):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--corpus", choices=("clinical", "hhs"), default="clinical")
     parser.add_argument("--split", choices=("development", "holdout", "all"), default="all")
     args = parser.parse_args()
-    selected = [case for case in CASES if args.split == "all" or case.split == args.split]
-    print(json.dumps(evaluate(selected), indent=2))
+    cases = CASES
+    name = "handwritten-synthetic-clinical-v1"
+    if args.corpus == "hhs":
+        from hhs_cases import CASES as hhs_cases
+        cases = hhs_cases
+        name = "hhs-guidance-regressions-v1"
+        if args.split != "all":
+            parser.error("The HHS regression corpus has no development/holdout split")
+    selected = [case for case in cases if args.split == "all" or case.split == args.split]
+    print(json.dumps(evaluate(selected, corpus_name=name), indent=2))
 
 
 if __name__ == "__main__":

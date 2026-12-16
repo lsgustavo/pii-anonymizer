@@ -43,7 +43,7 @@ Safe Harbor also requires absence of actual knowledge that the remaining informa
 
 ## Expert Determination preparation
 
-`main.transform(text, method="expert_determination")` uses the same conservative transformation and returns additional expert-review requirements. It does not perform an Expert Determination or calculate a regulatory risk score.
+`main.transform(text, method="expert_determination")` uses the same conservative transformation and returns expert-specific review requirements, rather than requiring Safe Harbor as a second method. It does not perform an Expert Determination or calculate a regulatory risk score.
 
 A person with appropriate statistical/scientific expertise must evaluate the real dataset in its authorized environment, anticipated recipients, reasonably available linkage information, direct and indirect identifiers, rare combinations, and the proposed transformations. The expert must document methods, assumptions, results, and a justification that identification risk is very small. There is no universal HIPAA numeric threshold; a k-anonymity value or a detector's score alone is not a determination.
 
@@ -55,7 +55,7 @@ Keep the expert's documentation outside this repository in the organization's co
 2. Use managed access controls, encryption, retention/deletion rules, incident procedures, protected review storage, and appropriate agreements. A local venv and this wrapper do not supply those controls.
 3. Enforce network isolation and OS resource limits around processing, protect temporary storage, disable core dumps and logging of text/traceback locals, and assess dependency/model supply-chain controls. Cached model vocabulary and process memory may retain fragments until the process exits; this code does not promise secure memory erasure.
 4. Evaluate an authorized representative corpus locally with expert/manual annotations, including misspellings, OCR, Unicode, dates, age inference, addresses, and contextual identifiers. Measure false negatives by category and document limits; synthetic unit tests do not establish real-world recall.
-5. Review source, candidate, all eighteen categories, metadata, attachments, and re-identification context. Complete one applicable HIPAA method and obtain organizational release authorization outside this prototype.
+5. Complete the review appropriate to the selected method and obtain organizational release authorization outside this prototype. Safe Harbor requires review of the eighteen categories and the actual-knowledge condition. Expert Determination requires the qualified expert's documented analysis. Consider source/candidate context, metadata, and attachments in the relevant review.
 
 No parser for PDFs, images, audio, document metadata, tables, archives, or encrypted documents is provided. Only English plain text is supported. Names/locations and patterns can miss PII. Input that already contains sensitive narratives remains sensitive even if the second scan reports zero detections. Production suitability and legal de-identification remain unvalidated.
 
@@ -75,3 +75,23 @@ Run target code only through the local audit toolkit's `bin/run-sandbox`, using 
 ## Synthetic corpus validation
 
 [CORPUS.md](CORPUS.md) describes 24 fictional clinical records, independent span annotations, development/reserved splits, measured escapes, false-positive controls, and remaining limits. Policy `us-text-review-v2` adds general clinical-label, role-name, obfuscated-email, post-office-box, written-age, employer, and narrow contextual-identifier heuristics. These rules extend partial coverage and do not resolve arbitrary contextual re-identification or authorize release.
+
+
+## HHS-guided technical revision
+
+Reviewed against the official HHS guidance on 2026-12-16, especially section 3.2 (identifier derivatives), section 3.3 (dates and inferred ages), section 3.10 (free text), and section 2 (Expert Determination). Policy `us-text-review-v3` addresses demonstrated technical gaps, not a legal determination.
+
+| Gap found | Technical correction | Remaining limitation |
+| --- | --- | --- |
+| Patient/household initials and initial-plus-surname forms could remain. | Added bounded initial/name rules, including relationship labels. | Arbitrary aliases, unlabeled initials, misspellings, and coreference remain incomplete. |
+| Labeled final SSN digits and masked identifier fragments escaped. | Remove recognized partial-identifier labels and their short numeric values. | Unlabeled, verbal, or encoded fragments require review; keeping final digits is not automatically Safe Harbor. |
+| Some abbreviated dates and written/inferred age forms escaped. | Added context-labeled short dates, written age labels, contextual age/sex shorthand, and nineties/centenarian forms. | Ambiguous dates and age inference across multiple records still need review. Years/ZIPs continue to be removed conservatively. |
+| A recognizable high-profile role could survive without an exclusivity keyword. | Added limited role-and-institution patterns. | No general contextual-identifiability or actual-knowledge algorithm is supplied. |
+| Expert-method metadata imposed the Safe Harbor checklist as a second method. | Separate common review tasks from method-specific requirements. | No expert analysis, risk threshold, or authentic report verification is implemented. |
+| A clean rescan summary did not show per-category automation limits. | Return all eighteen category statuses, each requiring human review; biometrics/images are unsupported. | This inventory is not category completeness or release approval. |
+
+The category inventory is a technical assistance matrix for both routes, not an assertion that an Expert Determination must implement Safe Harbor. `requirements` expresses only the selected route's requirements. `automated_coverage_complete`, `compliance_determined`, and `release_allowed` remain false.
+
+Eight new, directed, fictional notes in `hhs_cases.py` contain 17 annotations and eight benign clinical controls. Baseline v2 fully covered 5/17 annotations, partially covered three, missed nine, and exposed 12 annotated fragments in review material. V3 covers 17/17 on this regression set and preserves all eight marked controls. This was a defect-driven set used to develop fixes, not a new independent holdout benchmark. The prior 24-note corpus remains a separate regression suite.
+
+Review by people still needs to establish applicability, understand local identifier formats, inspect unsupported media/metadata, evaluate unusual narratives and actual knowledge for Safe Harbor, or obtain the appropriate expert analysis for Expert Determination. Neither these tests nor the new metadata establish production readiness or authorize real disclosure.

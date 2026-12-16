@@ -5,9 +5,12 @@ AGE_WORDS = (
     r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)){0,2})"
 )
 AGE_PATTERN = (
-    r"\b(?:age[d]?[ \t]*[:=]?[ \t]*(?:9\d|1\d{2})\b|"
-    rf"(?:9\d|1\d{{2}}|{AGE_WORDS})[ -]*(?:years?[ -]*old|yrs?[ -]*old|y[./]?[ \t]*o\.?))\b"
+    rf"\b(?:age[d]?[ \t]*[:=]?[ \t]*(?:9\d|1\d{{2}}|{AGE_WORDS})\b|"
+    rf"(?:9\d|1\d{{2}}|{AGE_WORDS})[ -]*(?:years?[ -]*old|yrs?[ -]*old|y[./]?[ \t]*o\.?)\b|"
+    r"in[ \t]+(?:his|her|their)[ \t]+nineties\b|centenarian\b|"
+    r"(?:age|patient|intake(?:[ \t]+shorthand)?)[ \t]*[:=]?[ \t]*(?:9\d|1\d{2})[fm]\b)"
 )
+
 ID_LABEL = (
     r"(?:mrn|medical[ \t]+record(?:[ \t]+(?:number|no\.?|id))?|"
     r"chart(?:[ \t]+(?:number|no\.?|id))?|"
@@ -49,5 +52,39 @@ ADDITIONAL_PATTERNS = (
         r"medication|dose|pain|change|problem)\b)"
         r"(?=[^.!?\n]{1,180}\b(?:in|within|across)\b)"
         r"[^.!?\n]{1,180}",
+    ),
+)
+
+HHS_PATTERNS = (
+    (
+        "PATIENT_INITIALS",
+        r"\b(?:patient[ \t]+initials|initials|patient|spouse|mother|father|brother|sister|"
+        r"household[ \t]+member|family[ \t]+contact)[ \t]*:[ \t]*"
+        r"(?:(?-i:\p{Lu})\.[ \t]*){1,5}",
+    ),
+    (
+        "INITIAL_AND_SURNAME",
+        rf"\b(?:(?-i:\p{{Lu}})\.[ \t]*){{1,4}}{NAME_WORD}(?:[ \t]+{NAME_WORD}){{0,3}}\b",
+    ),
+    (
+        "PARTIAL_IDENTIFIER",
+        r"\b(?:ssn|social[ \t]+security|account|credit[ \t]+card|card)"
+        r"(?:[ \t]+(?:number|no\.?))?[ \t]*"
+        r"(?:(?:last[ \t]+(?:four|4)(?:[ \t]+digits)?|ending(?:[ \t]+in)?|"
+        r"ends[ \t]+in|suffix)[ \t]*[:#=]?[ \t]*|"
+        r"[:#=][ \t]*(?:[*x\u2022-]{2,}[ \t-]*)?)[0-9]{1,4}\b",
+    ),
+    (
+        "LABELED_SHORT_DATE",
+        r"\b(?:dob|date[ \t]+of[ \t]+birth|birth[ \t]*date|born|admitted|discharged|"
+        r"admission[ \t]+date|discharge[ \t]+date|date[ \t]+of[ \t]+service|"
+        r"service[ \t]+date|visit[ \t]+date|appointment[ \t]+date)"
+        r"(?:[ \t]*[:=][ \t]*|[ \t]+(?:on|is)[ \t]+|[ \t]+)"
+        r"(?:[0-9]{1,4}[/.-][0-9]{1,2}(?:[/.-][0-9]{1,4})?|['’][0-9]{2})\b",
+    ),
+    (
+        "CONTEXTUAL_ROLE",
+        r"\b(?:executive[ \t]+vice[ \t]+president|chief[ \t]+(?:executive|financial|medical)"
+        r"[ \t]+officer|mayor|governor)[ \t]+(?:of|at)[ \t]+[^.!?\n]{1,100}",
     ),
 )
