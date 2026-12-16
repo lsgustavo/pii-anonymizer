@@ -1,2 +1,1 @@
-# pii-anonymizer
-Projeto de detecção e anonimização de dados pessoais sensíveis (PII) em texto usando o Presidio.
+**pii-anonymizer** é um projeto de estudos e prototipagem voltado para identificar e anonimizar informações pessoalmente identificáveis (PII) — como nomes, e-mails, telefones e documentos — em textos, utilizando a ferramenta open-source Presidio.
