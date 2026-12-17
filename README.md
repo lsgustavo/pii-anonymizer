@@ -39,3 +39,6 @@ Use only fictitious input for development tests. The default demo prints review 
 ## Faker replacement candidates
 
 [REPLACEMENTS.md](REPLACEMENTS.md) provides a local manual condominium example using `prepare_replacements`. It replaces supported detected fields with fictional values while keeping per-document consistency and review controls. It is not an approved Parquet export pipeline; the input/output schema and cross-record linkage policy still need to be defined.
+
+
+Fictional email addresses now derive from the linked fictional person's name within explicit labeled records. Conflicting or unresolved ownership blocks the candidate with `blocked_ambiguous_identity`. See the identity-association rules in `REPLACEMENTS.md`; profiles remain scoped to one document and never authorize release.
