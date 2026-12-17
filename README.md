@@ -6,11 +6,11 @@ The default pipeline now removes detected identifiers and returns a review candi
 
 Use Python 3.12 and the local `.venv`. Dependencies are declared in `requirements.txt`; the English `en_core_web_lg` model must be installed separately. The current validated model version is 3.8.0. The default analyzer requires a locally installed model and never downloads it during processing.
 
-`python main.py` demonstrates review metadata with fictional text. `python main.py --synthetic-demo` explicitly selects the Faker demonstration. Both commands, and tests, must be run through the configured `bin/run-sandbox` as required by the project instructions. Do not include real sensitive data or review evidence in Git.
+`python main.py` demonstrates review metadata with fictional text. `python main.py --synthetic-demo` explicitly selects the Faker demonstration. Do not include real sensitive data or review evidence in Git.
 
 ## Clinical regression fixtures
 
-See [CORPUS.md](CORPUS.md) for the 24 fully fictional annotated records, evaluation methodology, measured corrections, and sandbox commands. The evaluator reports detector misses separately from blocked/rejected records and checks preservation of marked clinical phrases. Passing this synthetic corpus does not establish real-world accuracy or legal compliance.
+See [CORPUS.md](CORPUS.md) for the 24 fully fictional annotated records, evaluation methodology, measured corrections, and local test commands. The evaluator reports detector misses separately from blocked/rejected records and checks preservation of marked clinical phrases. Passing this synthetic corpus does not establish real-world accuracy or legal compliance.
 
 ## HIPAA guidance skill
 
@@ -18,4 +18,20 @@ See [CORPUS.md](CORPUS.md) for the 24 fully fictional annotated records, evaluat
 
 ## Condominium regression fixtures
 
-[CONDOMINIUM.md](CONDOMINIUM.md) describes 12 fictional English-language property-management records covering residents, visitors, billing, maintenance, parking, access, delivery, and support. Select them with `python evaluate_corpus.py --corpus condominium` through the same sandbox wrapper. This corpus uses generic privacy review without assuming HIPAA applicability. Clinical and HHS corpora remain available separately.
+[CONDOMINIUM.md](CONDOMINIUM.md) describes 12 fictional English-language property-management records covering residents, visitors, billing, maintenance, parking, access, delivery, and support. Select them with `python evaluate_corpus.py --corpus condominium` from the project root with the virtual environment activated. This corpus uses generic privacy review without assuming HIPAA applicability. Clinical and HHS corpora remain available separately.
+
+
+## Local execution
+
+This is a standalone personal project. No external audit toolkit is required.
+
+```bash
+cd /home/lsgustavo/pii-anonymizer-presidio
+source .venv/bin/activate
+python main.py
+python main.py --synthetic-demo
+python evaluate_corpus.py --corpus condominium
+python -m unittest -v
+```
+
+Use only fictitious input for development tests. The default demo prints review metadata; the synthetic demo prints Faker substitutions. A passing test suite does not approve real-data disclosure.

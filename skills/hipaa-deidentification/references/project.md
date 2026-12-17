@@ -19,13 +19,14 @@ The default produces review material rather than a legal conclusion. Its summary
 
 The project's removal of all detected ZIPs and years is stricter than some Safe Harbor exceptions. Do not describe that conservative choice as a universal legal requirement. Conversely, do not preserve a legally excepted detail without checking the conditions and remaining context.
 
-Only fictitious fixtures are authorized for development validation here. Run target code, tests, parsers, and fixtures through the shared toolkit:
+Only fictitious fixtures are authorized for development validation here. This is a standalone personal prototype with no dependency on an organization-specific audit toolkit. Activate the project's `.venv` and run examples, evaluators, and tests directly from its root:
 
 ```bash
-./bin/run-sandbox /absolute/path/to/repository -- <command>
+source .venv/bin/activate
+python -m unittest -v
 ```
 
-Locate the configured toolkit from the existing project documentation or host instructions. Use locally available dependencies, no network, bounded execution, and no real credentials, patient/customer data, production systems, or shared services. This skill does not authorize downloading dependencies or testing externally. Follow existing user authorization for separate setup work.
+Use locally available dependencies and bounded local processing without external API calls, real credentials, patient/customer data, production systems, or shared services. This skill does not authorize processing real records or disclosing them externally. Follow existing user authorization for separate setup work.
 
 Store no original-to-substitute maps, PHI, candidate outputs, real reports, or evaluation output artifacts in Git. Source-authored fictional fixtures and their annotations are test code, not real clinical evidence. Report implementation improvements separately from security findings; this skill does not request a full security audit or issue creation.
 

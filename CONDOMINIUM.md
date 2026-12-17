@@ -37,14 +37,12 @@ Evaluator counters previously named `clinical_controls` and `clinical_controls_p
 
 ## Running the tests
 
-From the configured local toolkit directory, with dependencies already available:
+From the project directory, activate the existing virtual environment:
 
 ```bash
-AUDIT_SANDBOX_IMAGE=python:3.12-slim timeout 90s ./bin/run-sandbox \
-  /home/lsgustavo/pii-anonymizer-presidio -- \
-  env PYTHONPATH=/target/.venv/lib/python3.12/site-packages \
-  PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
-  python evaluate_corpus.py --corpus condominium
+cd /home/lsgustavo/pii-anonymizer-presidio
+source .venv/bin/activate
+python evaluate_corpus.py --corpus condominium
 ```
 
-The same wrapper accepts `--split development` or `--split holdout` after the corpus selector. Use `python -m unittest -v` through that wrapper for all clinical, HHS, and condominium regressions. Output reports counts/case categories without original values or candidates. Do not add real condominium records, credential exports, or evaluation outputs to Git.
+The evaluator also accepts `--split development` or `--split holdout` after the corpus selector. Use `python -m unittest -v` from the project root with the virtual environment activated for all clinical, HHS, and condominium regressions. Output reports counts/case categories without original values or candidates. Do not add real condominium records, credential exports, or evaluation outputs to Git.

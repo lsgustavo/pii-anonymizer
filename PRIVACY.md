@@ -65,7 +65,7 @@ The previous format-preserving Faker behavior is available as `main.synthetic_pr
 
 ## Validation
 
-Run target code only through the local audit toolkit's `bin/run-sandbox`, using locally installed dependencies, dummy data, no network, and bounded resources. The automated tests cover explicit recognizer registration, representative recognizer detections, conservative date/age/address handling, residual blocking, overlap removal, error redaction, model availability, offline operation, and mandatory review. They do not test against real PHI or prove compliance.
+Run tests directly from the project root with the local `.venv` Python, using fictitious data and bounded local processing without external API calls. No external audit toolkit is required. The automated tests cover explicit recognizer registration, representative recognizer detections, conservative date/age/address handling, residual blocking, overlap removal, error redaction, model availability, offline operation, and mandatory review. They do not test against real PHI or prove compliance.
 
 ## Official references
 

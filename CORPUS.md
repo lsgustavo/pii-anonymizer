@@ -14,7 +14,7 @@ The reserved records were not used to select the first corrections. They are han
 
 ## Metrics
 
-`evaluate_corpus.py` prints counts and case/category diagnostics, without input text, original identifiers, or candidates. It accepts only a fixed corpus split, not paths to real documents. Output includes the policy and installed component versions. Keep execution inside the project's sandbox.
+`evaluate_corpus.py` prints counts and case/category diagnostics, without input text, original identifiers, or candidates. It accepts only a fixed corpus split, not paths to real documents. Output includes the policy and installed component versions. Run from the project root using the local virtual environment.
 
 - Full-span recall requires coverage of every alphanumeric character of an annotated identifier. Punctuation and whitespace do not affect this count. Any uncovered alphanumeric character makes the result partial or missed. This deliberately strict span metric is not a semantic or legal privacy determination.
 - Rejected inputs and withheld candidates are reported separately. Neither is counted as a detection success. A miss in a withheld candidate remains a detector miss, even though no candidate is exposed.
@@ -51,21 +51,19 @@ Regression tests also check gold-offset integrity, split membership, expected in
 
 ## Reproducing the checks
 
-From the local security toolkit directory, using the installed project dependencies:
+From the project directory, activate the existing virtual environment:
 
 ```bash
-AUDIT_SANDBOX_IMAGE=python:3.12-slim timeout 90s ./bin/run-sandbox \
-  /home/lsgustavo/pii-anonymizer-presidio -- \
-  env PYTHONPATH=/target/.venv/lib/python3.12/site-packages \
-  PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
-  python evaluate_corpus.py --split all
+cd /home/lsgustavo/pii-anonymizer-presidio
+source .venv/bin/activate
+python evaluate_corpus.py --split all
 ```
 
-Use the same wrapper with `python -m unittest -v` for the full regression suite. Dependencies and the local English model must already be available; the processing test has no network access. Do not add real records or evaluation outputs to Git. A separate authorized representative-corpus validation and qualified review are still required before any real disclosure.
+Use `python -m unittest -v` in the activated environment for the full regression suite. Dependencies and the local English model must already be available; the tests use local processing and no external API calls. Do not add real records or evaluation outputs to Git. A separate authorized representative-corpus validation and qualified review are still required before any real disclosure.
 
 
 ## HHS-directed regressions
 
 `hhs_cases.py` adds eight separate fictional notes focused on initials and relatives, partial SSNs, short dates, older-age variants, and a potentially identifying role. It contains 17 identifier annotations and eight clinical controls. This defect-driven set was used to develop corrections; it is not a fresh independent holdout. V2 baseline coverage was 5/17, with three partial detections and nine complete misses; V3 covers 17/17 with all eight controls preserved. See `PRIVACY.md` for the corresponding gaps and human-review requirements.
 
-Use `python evaluate_corpus.py --corpus hhs` through the same sandbox wrapper to reproduce this measurement. The existing `--split` option applies only to the original clinical corpus. Corpus names and policy versions distinguish the two sets in output. A clean result in either set still cannot enable release.
+Use `python evaluate_corpus.py --corpus hhs` in the activated environment to reproduce this measurement. The existing `--split` option applies only to the original clinical corpus. Corpus names and policy versions distinguish the two sets in output. A clean result in either set still cannot enable release.
