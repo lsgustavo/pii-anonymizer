@@ -35,3 +35,7 @@ python -m unittest -v
 ```
 
 Use only fictitious input for development tests. The default demo prints review metadata; the synthetic demo prints Faker substitutions. A passing test suite does not approve real-data disclosure.
+
+## Faker replacement candidates
+
+[REPLACEMENTS.md](REPLACEMENTS.md) provides a local manual condominium example using `prepare_replacements`. It replaces supported detected fields with fictional values while keeping per-document consistency and review controls. It is not an approved Parquet export pipeline; the input/output schema and cross-record linkage policy still need to be defined.

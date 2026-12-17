@@ -26,3 +26,5 @@ htmlcov/
 *.log
 core
 core.*
+
+*.parquet
